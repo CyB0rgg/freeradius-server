@@ -4052,6 +4052,17 @@ static void proxy_failed_open(home_server_t *home, time_t now)
 	 */
 	home->tcp_failed_time = now;
 	home->tcp_failed = true;
+
+	/*
+	 *	Back off exponentially, from one second up to
+	 *	connect_fail_interval, with some jitter.
+	 */
+	if (home->tcp_failed_count < 31) home->tcp_failed_count++;
+	home->tcp_failed_wait = 1 << (home->tcp_failed_count - 1);
+	if (home->tcp_failed_wait > home->limit.connect_fail_interval) {
+		home->tcp_failed_wait = home->limit.connect_fail_interval;
+	}
+	home->tcp_failed_wait += fr_rand() % (home->tcp_failed_wait / 4 + 1);
 #endif
 }
 
