@@ -5459,6 +5459,14 @@ set_packet_type:
 	if (!coa->proxy->code) coa->proxy->code = PW_CODE_COA_REQUEST;
 
 	/*
+	 *	Sign the packet.  A NAS hardened against Blast
+	 *	RADIUS drops CoA packets which are not.
+	 */
+	if (!fr_pair_find_by_num(coa->proxy->vps, PW_MESSAGE_AUTHENTICATOR, 0, TAG_ANY)) {
+		fr_pair_make(coa->proxy, &coa->proxy->vps, "Message-Authenticator", "0x00", T_OP_SET);
+	}
+
+	/*
 	 *	The rest of the server code assumes that
 	 *	request->packet && request->reply exist.  Copy them
 	 *	from the original request.

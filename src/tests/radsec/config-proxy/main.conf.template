@@ -86,7 +86,6 @@ clients proxy_coa {
 	client localhost {
 		ipaddr = 127.0.0.1
 		secret = testing123
-		require_message_authenticator = no
 	}
 }
 
